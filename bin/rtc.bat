@@ -4,4 +4,5 @@ if errorlevel 1 (
   echo Failed to start scheduled task 'rtc'.
   exit /b 1
 )
-exit
+echo Reconnect request accepted by Task Scheduler; actual console reconnect is not verified.
+exit /b 0
