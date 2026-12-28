@@ -14,7 +14,7 @@ I got tired of logging in again every time I returned to my PC after using it th
 * One command: `rtc` reconnects your RDP session to the physical display
 * Installer adds a single `bin` folder to your user PATH (HKCU) and creates the `rtc` task
 * Smart pre checks: installer skips if already installed; uninstaller skips if not installed
-* `rtc` closes the launching CMD window on success (returns an error otherwise)
+* `rtc` reports whether Task Scheduler accepted the reconnect request and keeps the launching shell open
 
 ## Requirements
 
@@ -31,8 +31,8 @@ I got tired of logging in again every time I returned to my PC after using it th
 ## Usage
 
 * From any shell: `rtc`
-* If started from a CMD window, it triggers the task and closes that window on success.
-* If the task cannot be started, it prints a short error and leaves your shell open.
+* `rtc` requests the task and returns to your shell. Exit code 0 means Task Scheduler accepted the request; it does not verify that the console reconnect completed.
+* If the request is rejected, it prints a short error and returns exit code 1. Check the physical session or Task Scheduler's actual outcome separately.
 
 ## Uninstall
 
@@ -49,7 +49,7 @@ I got tired of logging in again every time I returned to my PC after using it th
 * `bin/rtc.bat`:
 
   * Runs `schtasks /run /tn rtc` quietly
-  * Exits on success so interactive CMD windows close
+  * Reports accepted/rejected launch requests and returns to the caller; actual task execution is not checked
 
 * `install.bat`:
 
@@ -65,6 +65,10 @@ I got tired of logging in again every time I returned to my PC after using it th
   * Removes the `bin` entry from HKCU PATH and from the current session
   * Deletes the `rtc` task
   * Skips work and reports "not installed" when appropriate
+
+## Synthetic regression test
+
+From PowerShell on Windows, run `powershell -NoProfile -File tests/test-rtc-status.ps1`. The fixture replaces the scheduler call in a temporary copy with a synthetic exit code; no real task or session is touched.
 
 ## Troubleshooting
 
